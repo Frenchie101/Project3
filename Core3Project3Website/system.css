@@ -1,0 +1,155 @@
+/* ==========================================================================================
+   system.css: the design system. Link this FIRST on every page, then the page's own stylesheet.
+   It holds everything shared: typefaces, colours, motion, the type for each section, and the
+   components that appear on more than one page. Page stylesheets hold layout only.
+   Paths in @font-face are relative to this file, so keep it next to the typefaces/ folder.
+   ========================================================================================== */
+
+/* 1. Typefaces ---------------------------------------------------------------------------- */
+@font-face {
+  font-family: "Base";
+  src: url("typefaces/base.woff2") format('woff2');
+}
+
+@font-face {
+  font-family: "Decorative";
+  src: url("typefaces/decorative.woff2") format('woff2');
+  font-weight: bold;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: "Serif";
+  src: url("typefaces/serif.woff2") format('woff2');
+  font-style: italic;
+}
+
+@font-face {
+  font-family: "Season";
+  src: url("typefaces/SeasonCollectionVF-TRIAL.woff2") format('woff2');
+  font-weight: 100 900; /* a variable font: this lets weight 700 pick the real bold instead of a faked one */
+}
+
+/* 2. Tokens: colour, motion, spacing -------------------------------------------------------- */
+:root {
+    --paper:      #FFFFFF;
+    --ink:        #231F20;
+    --gold-pale:  #F8DF9D;
+    --gold-deep:  #CC943C;
+    --apricot:    #F4BA79;
+    --rose:       #B44753;
+    --violet:     #743783;
+    --pink:       #F3ADC9;
+    --quote-color: #C0506A;
+
+    --ease:   cubic-bezier(0.22, 1, 0.36, 1);
+    --gutter: clamp(1.25rem, 4vw, 4rem);
+}
+
+/* 3. Type, section by section ----------------------------------------------------------------
+   Each section has its own typeface and styling, so there is no single shared font setting.
+   A page opts in with data-section="…" (on <body> for an issue page; the landing page's panels
+   already carry it). Roles:
+     title      the big name (landing title, and the wordmark on the issue page)
+     wordmark   extra weight / tracking for the issue page's cover wordmark
+     meta       the volume and subtitle line under the title
+     quote      pull quotes and the essay title
+     body, ui, initial   running text; captions and navigation; the ornamental initial
+   Fraunces is a stand-in wherever a typeface hasn't been chosen yet. */
+[data-section="origins"] {
+    --title-font: "Base", serif;  --title-size: clamp(2rem, 11.5vw, 12rem);  --title-weight: normal;
+    --title-style: normal;        --title-tracking: 0.02em;                   --title-case: uppercase;
+    --wordmark-weight: normal;    --wordmark-tracking: 0.04em;
+    --meta-font: "Season", serif; --meta-weight: 700;  --meta-style: normal;  --meta-tracking: 0;
+    --quote-font: "Fraunces", serif;  --quote-weight: 300;  --quote-style: italic;
+    --body-font: "Fraunces", serif;   --ui-font: "Fraunces", serif;
+    --initial-font: "Fraunces", serif;  --initial-weight: 800;
+}
+
+[data-section="multiples"] {
+    --title-font: "Fraunces", serif;  --title-size: clamp(2rem, 11.5vw, 12rem);  --title-weight: 800;
+    --title-style: normal;            --title-tracking: 0.02em;                   --title-case: uppercase;
+    --wordmark-weight: 300;           --wordmark-tracking: 0.04em;
+    --meta-font: "Fraunces", serif;   --meta-weight: 800;  --meta-style: normal;  --meta-tracking: 0;
+    --quote-font: "Fraunces", serif;  --quote-weight: 300;  --quote-style: italic;
+    --body-font: "Fraunces", serif;   --ui-font: "Fraunces", serif;
+    --initial-font: "Fraunces", serif;  --initial-weight: 800;
+}
+
+[data-section="traces"] {
+    --title-font: "Fraunces", serif;  --title-size: clamp(2rem, 11.5vw, 12rem);  --title-weight: 800;
+    --title-style: normal;            --title-tracking: 0.02em;                   --title-case: uppercase;
+    --wordmark-weight: 300;           --wordmark-tracking: 0.04em;
+    --meta-font: "Fraunces", serif;   --meta-weight: 800;  --meta-style: normal;  --meta-tracking: 0;
+    --quote-font: "Fraunces", serif;  --quote-weight: 300;  --quote-style: italic;
+    --body-font: "Fraunces", serif;   --ui-font: "Fraunces", serif;
+    --initial-font: "Fraunces", serif;  --initial-weight: 800;
+}
+
+/* 4. Base ------------------------------------------------------------------------------------ */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body-font); }
+a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+svg { display: block; }
+
+/* 5. The ornament: flat colours and the turn every copy shares ------------------------------------ */
+.rose    { fill: var(--rose); }
+.apricot { fill: var(--apricot); }
+.ink     { fill: var(--ink); }
+@keyframes turn { to { rotate: 45deg; } }   /* 8-fold symmetry: a 45° turn looks identical to the start */
+
+/* 6. Components ------------------------------------------------------------------------------ */
+
+/* Title stack: three variations of a typeface layered in one place. Each layer takes its own
+   colour (--stack-base / --stack-deco / --stack-serif). Weights are set per face so none is faked. */
+.stack { display: grid; }
+.stack span { grid-area: 1 / 1; }
+.stack .l-base   { font-family: "Base", serif;       font-weight: normal; color: var(--stack-base, #000); }
+.stack .l-deco   { font-family: "Decorative", serif; font-weight: bold;   color: var(--stack-deco, #000); }
+.stack .l-serif  { font-family: "Serif", serif;      font-weight: normal; color: var(--stack-serif, #000); }
+
+/* Top navigation */
+.top {
+    position: fixed; inset: 0 0 auto 0; z-index: 5;
+    display: flex; justify-content: space-between;
+    padding: 0.9rem var(--gutter);
+    font-family: var(--ui-font); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+}
+.top a { padding: 0.3rem 0.6rem; background: rgba(255, 255, 255, 0.9); }
+.top span { display: flex; gap: 0.5rem; }
+.top a:hover { color: var(--rose); }
+
+/* Card: the text, kept small, on white so the ornament can run behind it */
+.card {
+    max-width: 26rem; padding: clamp(1.2rem, 2vw, 1.8rem);
+    background: var(--paper);
+    font-size: 1rem; line-height: 1.5;
+}
+.card p { margin: 0; }
+.card p + p { margin-top: 0.9em; }
+
+/* Ornamental initial */
+.dropcap::first-letter {
+    float: left; margin: 0.06em 0.12em 0 0;
+    font-family: var(--initial-font); font-size: 4.2em; font-weight: var(--initial-weight); line-height: 0.8;
+}
+
+/* Pull quote: large, in the quote colour */
+.pull {
+    margin: 0; font-family: var(--quote-font); font-style: var(--quote-style); font-weight: var(--quote-weight);
+    font-size: clamp(1.6rem, 3.6vw, 3.8rem); line-height: 1.08; color: var(--quote-color);
+}
+
+/* Caption */
+.cap { margin: 0; max-width: 18rem; font-family: var(--ui-font); font-size: 0.75rem; line-height: 1.3; }
+
+/* Window: an image seen through the motif's own shape (the page's script sets --shape).
+   .plain shows the image whole instead. */
+.window {
+    width: min(100%, 40rem); aspect-ratio: 1;
+    background: #fff; /* white petals, so a white-backed image still reads as the shape */
+    -webkit-mask: var(--shape) center / contain no-repeat;
+            mask: var(--shape) center / contain no-repeat;
+}
+.window.plain { -webkit-mask: none; mask: none; aspect-ratio: auto; background: none; }
+.window.plain img { height: auto; object-fit: contain; }

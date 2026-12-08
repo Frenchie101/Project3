@@ -1,40 +1,35 @@
-/* Origins: landing page */
+/* Origins: landing page. Layout and behaviour only. Fonts, colours, type and shared components
+   live in system.css, which is linked first. */
 
-:root {
-    --gold-pale: #F8DF9D;
-    --gold-deep: #CC943C;
-    --apricot:   #F4BA79;
-    --rose:      #B44753;
-    --violet:    #743783;
-    --pink:      #F3ADC9;
-    --font-display: "Fraunces", serif;
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-
-body {
-    margin: 0;
-    background: black;
-    font-family: var(--font-display);
-}
-
-a { color: black; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+body { background: black; }
 
 /* Centerfold ---------------------------------------------------------------- */
 .centerfold {
     --t: 0.75s;
-    --ease: cubic-bezier(0.22, 1, 0.36, 1);
     --dock-w: clamp(4rem, 9vw, 7rem);
     --dock-h: var(--dock-w);
     --dock-gap: 1.25rem;
-    --dock-bottom: calc(4% + 1.25rem);
+    --margin: max(4%, 1.75rem) max(2%, 1.25rem);
+    --dock-bottom: calc(max(4%, 1.75rem) + 1.25rem);
 
     position: relative;
     width: 100%;
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
+
+    --frame: #120D08;
+    background-color: var(--frame);
+    transition: background-color var(--t) ease;
 }
+
+/* The margin around the open section is the way back to the overview: it takes a deep tint of
+   the open section, and brightens while the pointer is resting on it. */
+.centerfold[data-active="origins"]   { --frame: #2B1D0A; }
+.centerfold[data-active="multiples"] { --frame: #34121B; }
+.centerfold[data-active="traces"]    { --frame: #26112F; }
+.centerfold[data-active]             { cursor: pointer; }
+.centerfold[data-back]               { background-color: color-mix(in srgb, var(--frame), #fff 16%); }
 
 /* Panels: rest state is three nested rectangles ---------------------------- */
 .panel {
@@ -65,7 +60,7 @@ a { color: black; text-decoration: none; -webkit-tap-highlight-color: transparen
 /* The mask clips the border box, so the focus ring sits inside it. */
 .panel:focus-visible { outline: 3px solid white; outline-offset: -10px; }
 
-.origins   { --rest: 4% 2%;       --duration: 20s; z-index: 1;
+.origins   { --rest: var(--margin);       --duration: 20s; z-index: 1;
     background-image: linear-gradient(90deg, var(--gold-pale), var(--gold-deep), var(--gold-pale)); }
 .multiples { --rest: 16% 15.5%;   --duration: 16s; z-index: 2;
     background-image: linear-gradient(90deg, var(--gold-pale), var(--rose), var(--apricot), var(--gold-deep)); }
@@ -85,7 +80,7 @@ a { color: black; text-decoration: none; -webkit-tap-highlight-color: transparen
 }
 
 .centerfold[data-active] .panel.is-active {
-    inset: 4% 2%;
+    inset: var(--margin);
     -webkit-mask-size: 100% 100%, 100% 100%;
             mask-size: 100% 100%, 100% 100%;
     z-index: 1;
@@ -125,17 +120,42 @@ a { color: black; text-decoration: none; -webkit-tap-highlight-color: transparen
 }
 
 .ornament svg { display: block; width: 100%; height: 100%; }
+
+/* Behind the title the ornament fades back. The box is sized to the title by main.js
+   (--fade-w / --fade-h), so it follows the type if the typeface changes. */
+.ornament {
+    --fade-w: 0px;
+    --fade-h: 0px;
+    --fade-pad: clamp(1rem, 2.5vw, 2.5rem);      /* room around the type */
+    --fade-feather: clamp(2rem, 6vw, 6rem);      /* how softly the ornament returns */
+    --fade-alpha: 0.12;                          /* how much ornament is left behind the type */
+    --hw: calc(var(--fade-w) / 2 + var(--fade-pad));
+    --hh: calc(var(--fade-h) / 2 + var(--fade-pad));
+    -webkit-mask-image:
+        linear-gradient(90deg, #000 calc(50% - var(--hw) - var(--fade-feather)), rgba(0, 0, 0, var(--fade-alpha)) calc(50% - var(--hw)),
+                                  rgba(0, 0, 0, var(--fade-alpha)) calc(50% + var(--hw)), #000 calc(50% + var(--hw) + var(--fade-feather))),
+        linear-gradient(180deg, #000 calc(50% - var(--hh) - var(--fade-feather)), rgba(0, 0, 0, var(--fade-alpha)) calc(50% - var(--hh)),
+                                   rgba(0, 0, 0, var(--fade-alpha)) calc(50% + var(--hh)), #000 calc(50% + var(--hh) + var(--fade-feather)));
+            mask-image:
+        linear-gradient(90deg, #000 calc(50% - var(--hw) - var(--fade-feather)), rgba(0, 0, 0, var(--fade-alpha)) calc(50% - var(--hw)),
+                                  rgba(0, 0, 0, var(--fade-alpha)) calc(50% + var(--hw)), #000 calc(50% + var(--hw) + var(--fade-feather))),
+        linear-gradient(180deg, #000 calc(50% - var(--hh) - var(--fade-feather)), rgba(0, 0, 0, var(--fade-alpha)) calc(50% - var(--hh)),
+                                   rgba(0, 0, 0, var(--fade-alpha)) calc(50% + var(--hh)), #000 calc(50% + var(--hh) + var(--fade-feather)));
+}
 .is-active .ornament { opacity: 1; transform: none; transition-delay: 0.2s; }
 
-/* Title plate (active only) -------------------------------------------------- */
+/* Title (open section only): the issue's name, large and centred, with the volume under its
+   left edge and the subtitle under its right edge. The typeface is a stand-in for now. */
 .plate {
+    --type: #000;
+
     position: absolute;
-    top: clamp(1rem, 3vw, 2.5rem);
-    left: clamp(1rem, 3vw, 2.5rem);
-    max-width: min(26rem, calc(100% - 2rem));
-    padding: 1rem 1.4rem 1.2rem;
-    background: #000;
-    color: var(--gold-pale);
+    inset: 0;
+    display: grid;
+    place-content: center;
+    padding: 0 3%;
+    color: var(--type);
+    text-transform: uppercase;
     pointer-events: none;
     opacity: 0;
     transform: translateY(0.5rem);
@@ -144,14 +164,30 @@ a { color: black; text-decoration: none; -webkit-tap-highlight-color: transparen
 
 .plate h2 {
     margin: 0;
-    font-size: clamp(2.2rem, 6vw, 4.5rem);
-    font-weight: 300;
-    line-height: 1;
+    font-family: var(--title-font);
+    font-size: var(--title-size);
+    font-weight: var(--title-weight);
+    font-style: var(--title-style);
+    line-height: 0.95;
+    letter-spacing: var(--title-tracking);
+    text-transform: var(--title-case);
+    white-space: nowrap;
     font-optical-sizing: auto;
 }
 
-.plate p { margin: 0.5rem 0 0; font-size: 0.95rem; line-height: 1.45; }
-.plate .issue { margin-top: 0.8rem; font-size: 1.05rem; font-style: italic; }
+.plate .meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+    margin: 0.7rem 0 0;
+    font-size: clamp(0.9rem, 2.3vw, 2.1rem);
+    font-family: var(--meta-font);
+    font-weight: var(--meta-weight);
+    font-style: var(--meta-style);
+    letter-spacing: var(--meta-tracking);
+    line-height: 1;
+}
+
 .is-active .plate { opacity: 1; transform: none; transition-delay: 0.3s; }
 
 /* Ornament animations (SVG, driven by CSS) ----------------------------------- */
@@ -179,7 +215,6 @@ a { color: black; text-decoration: none; -webkit-tap-highlight-color: transparen
 .centerfold .panel:not(.is-active) .tile { animation-play-state: paused; }
 
 @keyframes spin { to { transform: rotate(360deg); } }
-@keyframes turn { to { rotate: 45deg; } }
 @keyframes reproduce {
     from { translate: var(--sx) var(--sy); scale: 0.15; opacity: 0; }
     to   { translate: 0 0;                 scale: 1;    opacity: 1; }

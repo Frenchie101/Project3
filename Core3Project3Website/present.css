@@ -1,0 +1,100 @@
+/* Multiples: the issue page. Layout and behaviour only. Fonts, colours, type and shared components
+   (card, pull quote, window, navigation, initial) live in system.css, which is linked first.
+   The ornament is the structure: one set of copies (the stage) stays on screen and rearranges itself
+   chapter by chapter; text is kept to small cards; images are seen through the motif's own shape. */
+
+img { display: block; width: 100%; height: 100%; object-fit: cover; }
+main { position: relative; z-index: 1; }
+
+/* The stage ------------------------------------------------------------------------------------ */
+.stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; overflow: hidden; }
+
+.stage .tile {
+    translate: calc(var(--x) * 1px) calc(var(--y) * 1px);
+    scale: calc(var(--s) / 100);
+    opacity: var(--o);
+    transition: translate 1.2s var(--ease), scale 1.2s var(--ease), opacity 0.8s ease, fill 0.9s ease;
+    transition-delay: calc(var(--k) * 14ms);
+    animation: turn 40s linear infinite;      /* every copy turns in unison */
+}
+
+/* Cover: opaque, so it hides the stage until you scroll past it -------------------------------- */
+.cover { position: relative; z-index: 2; background: var(--paper); padding: 6rem var(--gutter) 12vh; }
+.wordmark {
+    margin: 0; width: max-content;
+    font-family: var(--title-font); font-size: 10vw; /* fitted to the full width by present.js */
+    font-weight: var(--wordmark-weight); letter-spacing: var(--wordmark-tracking);
+    line-height: 1; text-transform: var(--title-case); white-space: nowrap;
+}
+.meta {
+    display: flex; justify-content: space-between; gap: 1em; margin: 1rem 0 0;
+    font-family: var(--meta-font); font-weight: var(--meta-weight); font-style: var(--meta-style); letter-spacing: var(--meta-tracking);
+    font-size: clamp(0.95rem, 2.4vw, 2.2rem); text-transform: uppercase;
+}
+.cover-art { width: min(100%, 70vh); aspect-ratio: 1; margin: clamp(2rem, 6vh, 5rem) auto 0; }
+.cover-art svg { width: 100%; height: 100%; overflow: hidden; }
+.ctile {
+    opacity: 0; scale: 0.15; translate: var(--sx) var(--sy);
+    transition: opacity 0.6s ease, scale 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: calc(var(--i) * 0.12s);
+}
+.cover-art.on .ctile { opacity: 1; scale: 1; translate: 0 0; animation: turn 24s linear infinite 1.8s; }
+
+/* Chapters ------------------------------------------------------------------------------------- */
+.chapter {
+    min-height: 120vh;
+    padding: 8rem var(--gutter) 6rem;
+    display: grid; align-items: center; gap: clamp(1.5rem, 5vw, 5rem);
+}
+
+/* Windows fade in when their chapter is on screen */
+.chapter .window { opacity: 0; scale: 0.9; transition: opacity 0.9s ease 0.3s, scale 1.2s var(--ease) 0.3s; }
+.chapter.on .window { opacity: 1; scale: 1; }
+.win-wrap { display: grid; gap: 0.6rem; justify-items: start; }
+.win-wrap.wide {
+    grid-auto-flow: column; grid-auto-columns: 1fr; align-items: end; gap: 1rem; width: 100%;
+    padding: clamp(0.8rem, 1.6vw, 1.4rem); background: var(--paper);
+}
+.win-wrap.wide .window { width: 100%; }
+
+/* Title */
+.c-title { grid-template-columns: 1fr 1fr; }
+.title-block { grid-column: 2; min-height: 60vh; display: flex; flex-direction: column; justify-content: space-between; }
+.essay-title {
+    margin: 0; font-family: var(--quote-font); font-style: var(--quote-style); font-weight: var(--quote-weight);
+    font-size: clamp(1.8rem, 4.4vw, 4.6rem); line-height: 1.12; text-transform: uppercase; color: var(--apricot);
+}
+.author { margin: 0; font-size: clamp(1rem, 2.4vw, 2.2rem); font-weight: 300; text-transform: uppercase; color: var(--apricot); }
+
+/* Window + card */
+.c-split { grid-template-columns: 1fr 1fr; }
+.c-split .card { justify-self: end; }
+.c-split.flip .card { justify-self: start; }
+
+/* Pull quotes in their chapters */
+.c-frame { place-items: center; }
+.c-frame .pull { width: min(46vw, 40rem); text-align: center; font-size: clamp(1.3rem, 2.8vw, 2.8rem); }
+.c-cluster { grid-template-columns: 1fr 1fr; align-items: end; }
+.c-cluster .pull { grid-column: 2; align-self: start; }
+.c-cluster .card { grid-column: 2; }
+
+/* End */
+.c-end { min-height: 100vh; grid-auto-flow: column; justify-content: space-between; align-items: end; padding-bottom: 8vh; }
+.c-end a { font-family: var(--title-font); font-size: clamp(1.2rem, 3.2vw, 3rem); font-weight: 300; text-transform: uppercase; color: var(--paper); }
+.c-end a:last-child { text-align: right; }
+.c-end small { display: block; font-family: var(--ui-font); font-size: 0.45em; font-weight: 600; letter-spacing: 0.06em; }
+.c-end a:hover { color: var(--apricot); }
+
+@media (max-width: 800px) {
+    .c-title, .c-split, .c-cluster { grid-template-columns: 1fr; }
+    .title-block, .c-cluster .pull, .c-cluster .card { grid-column: 1; }
+    .c-split .card, .c-split.flip .card { justify-self: stretch; max-width: none; }
+    .win-wrap.wide { grid-auto-flow: row; }
+    .c-frame .pull { width: 62vw; }
+    .chapter { min-height: 100vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stage .tile, .ctile, .chapter .window { transition: none; animation: none !important; }
+    .cover-art .tile { animation: none; }
+}

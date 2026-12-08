@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multiples: Vol. 2, The present</title>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="system.css">
+    <link rel="stylesheet" href="present.css">
+</head>
+<body data-section="multiples">
+    <svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+
+    <!-- The stage: one set of copies that rearranges itself as you read -->
+    <svg class="stage" id="stage" aria-hidden="true" focusable="false"></svg>
+
+    <nav class="top" aria-label="Site">
+        <a href="index.html">The centerfold</a>
+        <span><a href="past.html">Vol. 1</a><a href="future.html">Vol. 3</a></span>
+    </nav>
+
+    <main>
+        <section class="cover">
+            <h1 class="wordmark">Multiples</h1>
+            <p class="meta"><span>Vol. 2</span><span>The present</span></p>
+            <div class="art cover-art" id="cover"></div>
+        </section>
+
+        <!-- Each chapter names the arrangement the stage takes while it is on screen (data-layout).
+             Text is placeholder: paste your essay into the .card paragraphs. -->
+        <section class="chapter c-title" data-layout="petals">
+            <div class="title-block">
+                <h2 class="essay-title">The work of art in the age of mechanical reproduction</h2>
+                <p class="author">Walter Benjamin</p>
+            </div>
+        </section>
+
+        <section class="chapter c-split" data-layout="row">
+            <div class="win-wrap">
+                <div class="window"><img src="assets/press.png" alt="Wood engraving of a mechanized, shaft-driven printing press"></div>
+                <p class="cap">A mechanized, shaft-driven printing-press. Wood engraving by H. Linton.</p>
+            </div>
+            <div class="card"><p class="lorem dropcap" data-n="2"></p><p class="lorem" data-n="1"></p></div>
+        </section>
+
+        <section class="chapter c-frame" data-layout="frame">
+            <blockquote class="pull">Pull quote goes here.</blockquote>
+        </section>
+
+        <section class="chapter c-split flip" data-layout="field">
+            <div class="card"><p class="lorem" data-n="2"></p><p class="lorem" data-n="1"></p></div>
+            <div class="win-wrap wide">
+                <div class="window plain"><img src="assets/products-left.png" alt="Reproductions of one painting on household objects"></div>
+                <div class="window plain"><img src="assets/products-right.png" alt="Reproductions of one painting on office objects"></div>
+            </div>
+        </section>
+
+        <section class="chapter c-cluster" data-layout="cluster">
+            <blockquote class="pull">Pull quote goes here.</blockquote>
+            <div class="card"><p class="lorem dropcap" data-n="2"></p></div>
+        </section>
+
+        <section class="chapter c-end" data-layout="one">
+            <a href="past.html"><small>Previous</small>Vol. 1, Origins</a>
+            <a href="future.html"><small>Next</small>Vol. 3, Traces</a>
+        </section>
+    </main>
+
+    <script src="motifs.js"></script>
+    <script src="present.js"></script>
+</body>
+</html>
